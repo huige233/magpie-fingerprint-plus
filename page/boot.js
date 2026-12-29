@@ -8,8 +8,8 @@
 
   const messages = {
     en: {
-      title: 'Fingerprint',
-      connecting: 'Connecting to Fingerprint…',
+      title: 'Fingerprint Plus',
+      connecting: 'Connecting to Fingerprint Plus…',
       remote:
         'Upgrade Magpie for remote plugin services, or forward the service port to this computer over SSH.',
       invalidPort: 'Invalid Fingerprint service port.',
@@ -20,8 +20,8 @@
       copyFallback: 'Address selected. Copy it and open it in a browser on this computer.',
     },
     'zh-Hans': {
-      title: '模型指纹',
-      connecting: '正在连接模型指纹服务…',
+      title: '模型指纹 Plus',
+      connecting: '正在连接模型指纹 Plus 服务…',
       remote: '请升级 Magpie 以支持远程插件服务，或将服务器的服务端口通过 SSH 转发到本机。',
       invalidPort: '模型指纹服务端口无效。',
       failed: '连接失败',
@@ -31,8 +31,8 @@
       copyFallback: '已选中地址，请复制后在本机浏览器中打开。',
     },
     'zh-Hant': {
-      title: '模型指紋',
-      connecting: '正在連線至模型指紋服務…',
+      title: '模型指紋 Plus',
+      connecting: '正在連線至模型指紋 Plus 服務…',
       remote: '請升級 Magpie 以支援遠端外掛服務，或透過 SSH 將伺服器的服務連接埠轉送至本機。',
       invalidPort: '模型指紋服務連接埠無效。',
       failed: '連線失敗',

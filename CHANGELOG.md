@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.3.0 (`feat/groups-accounts-retry`) — Fork Enhancements
+## 0.3.0 — Magpie Fingerprint Plus
 
-Forked from [`KaranocaVe/magpie-fingerprint`](https://github.com/KaranocaVe/magpie-fingerprint) `v0.2.13` (`143b382`).
+Based on [`KaranocaVe/magpie-fingerprint`](https://github.com/KaranocaVe/magpie-fingerprint) `v0.2.13` (`143b382`, MIT).
+Published as standalone package `magpie-fingerprint-plus` with dedicated default port `4389`, data directory `fingerprint-plus`, and Magpie marketplace metadata (`magpie.name` / `magpie.summary`) so it coexists cleanly with upstream `magpie-fingerprint`.
 
 ### Added
 - **Routing group detection (`src/gateway.ts`, `src/detector.ts`, `web/main.tsx`)**:

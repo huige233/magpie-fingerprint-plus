@@ -1,10 +1,10 @@
-# Magpie Fingerprint (Fork)
+# Magpie Fingerprint Plus
 
 [English](README.md) · [改动记录](CHANGELOG.md) · [上游仓库](https://github.com/KaranocaVe/magpie-fingerprint) · [Magpie](https://github.com/yetone/magpie) · [lm-detector](https://github.com/Ikaleio/lm-detector)
 
-> 本仓库基于 [`KaranocaVe/magpie-fingerprint`](https://github.com/KaranocaVe/magpie-fingerprint) (`v0.2.13`) Fork 并扩展，开发分支为 `feat/groups-accounts-retry`，保留上游原生 Magpie UI 与核心检测能力，同时新增路由组检测、单账号/远端账号直连指定、样本不足自动重测、单目标取消与可折叠队列等能力。
+> 本插件基于 [`KaranocaVe/magpie-fingerprint`](https://github.com/KaranocaVe/magpie-fingerprint) (`v0.2.13`, MIT) 二次开发并独立发布，使用独立包名 `magpie-fingerprint-plus`、数据目录 `fingerprint-plus` 与默认端口 `4389`（可与原版并存不冲突）。保留上游原生 Magpie UI 与核心检测能力，同时新增路由组检测、单账号/远端账号直连指定、样本不足自动重测、单目标取消与可折叠队列等能力。
 
-## 本 Fork 改动内容
+## 相对上游的主要改动
 
 - **路由组检测（本地 & 远端）**：读取 Magpie 本地 `providers.json` 中的路由组配置（支持 `:effort` 成员后缀、嵌套 `group/*`、通配符和停用状态）以及远端 Magpie 暴露的路由组（如 `<peer>/group/*`）。左侧面板支持在「模型 / 路由组」间切换，提供 `+ 选成员`、`+ 全账号`、`+ 直测组` 快捷操作；直测路由组时按组模式记录实际命中的渠道、模型与账号，不再误报 mismatch。
 - **单账号 / 全账号独立检测 & 远端账号直连**：聚合本地 `/v1/magpie/quotas?kept=1`、`/v1/magpie/accounts` 与已配置 `remote-magpie` 节点的 `/v1/magpie/accounts`（自动过滤已禁用账号）。每个模型和路由组行可展开 `N号 ▾` 单独勾选任意账号或一键全选；当目标固定到 `remote-magpie` 远端账号时，本地代理自动直连远端 Magpie 节点、剥离 `<peer>/` 前缀并携带 `X-Magpie-Account`（绕过本地网关不透传远端账号头导致的 404），密钥仅在服务端使用并统一脱敏。
@@ -33,7 +33,7 @@
 在 Magpie 的 **Plugins** 中安装此 GitHub 仓库，也可执行：
 
 ```sh
-magpie plugin add github:huige233/magpie-fingerprint#feat/groups-accounts-retry
+magpie plugin add github:huige233/magpie-fingerprint-plus
 ```
 
 需要支持 `page.service` 的当前 Magpie 版本和 Bun 1.4.2+。启用后，从侧栏「模型指纹」或 provider 菜单「检测指纹」进入。点击开始会为每个模型发送三条采样请求，消耗对应通道的额度。
@@ -53,7 +53,7 @@ bun start
 
 ## 服务和参考库
 
-独立版默认端口为 `4388`，Magpie 网关默认为 `http://127.0.0.1:3425`。如果 Windows 阻止了启动脚本加载，页面会在 6 秒后尝试默认端口。自定义端口用户可在浏览器中打开 `http://127.0.0.1:<端口>/`。
+独立版默认端口为 `4389`（避免与原版 `4388` 冲突），Magpie 网关默认为 `http://127.0.0.1:3425`。如果 Windows 阻止了启动脚本加载，页面会在 6 秒后尝试默认端口。自定义端口用户可在浏览器中打开 `http://127.0.0.1:<端口>/`。
 
 独立版默认开启 `autoCheckBank`，设为 `false` 即可关闭后台检查。点击「检查更新」可立即检查。已有缓存时，旁边的下载图标可重新下载同一版本。开始检测时，如果没有可用快照或上次检查已满 24 小时，插件也会先检查更新。更新失败时继续使用已有快照。
 

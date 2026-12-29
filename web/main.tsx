@@ -676,7 +676,7 @@ function App() {
   };
   return (
     <div className={`app-shell ${embedded ? 'embedded' : 'standalone'}`}>
-      {!embedded && <h1 className="standalone-title">Fingerprint</h1>}
+      {!embedded && <h1 className="standalone-title">Fingerprint Plus</h1>}
       <div className="page-tools">
         <nav
           className="segs"
@@ -2070,8 +2070,8 @@ function About({ t, boot }: { t: Text; boot: Bootstrap | null }) {
   const [copyFailed, setCopyFailed] = useState('');
   const links = [
     {
-      label: localize(t, '当前 Fork 仓库', '目前 Fork 儲存庫', 'Fork repository'),
-      url: 'https://github.com/huige233/magpie-fingerprint',
+      label: localize(t, '当前项目仓库', '目前專案儲存庫', 'Project repository'),
+      url: 'https://github.com/huige233/magpie-fingerprint-plus',
     },
     {
       label: localize(t, '上游插件仓库', '上游外掛儲存庫', 'Upstream plugin repository'),
@@ -2119,7 +2119,7 @@ function About({ t, boot }: { t: Text; boot: Bootstrap | null }) {
   return (
     <div className="about-page">
       <header className="about-heading">
-        <h2>Fingerprint {boot?.version}</h2>
+        <h2>Fingerprint Plus {boot?.version}</h2>
         {boot && !boot.demo && !boot.localBank && (
           <p>
             {boot.autoCheckBank

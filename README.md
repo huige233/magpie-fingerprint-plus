@@ -1,10 +1,10 @@
-# Magpie Fingerprint (Fork)
+# Magpie Fingerprint Plus
 
 [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Upstream](https://github.com/KaranocaVe/magpie-fingerprint) · [Magpie](https://github.com/yetone/magpie) · [lm-detector](https://github.com/Ikaleio/lm-detector)
 
-> Forked from [`KaranocaVe/magpie-fingerprint`](https://github.com/KaranocaVe/magpie-fingerprint) (`v0.2.13`) on branch `feat/groups-accounts-retry`. Preserves the upstream Magpie-native UI and core verification pipeline while adding routing groups, per-account and remote-Magpie direct account pinning, insufficient-sample auto-retry, per-target cancel, higher concurrency, and a collapsible selection queue.
+> Enhanced edition based on [`KaranocaVe/magpie-fingerprint`](https://github.com/KaranocaVe/magpie-fingerprint) (`v0.2.13`, MIT), published as a standalone Magpie plugin (`magpie-fingerprint-plus`, default port `4389`, data directory `fingerprint-plus`) so it can coexist cleanly with the original plugin. Preserves the upstream Magpie-native UI and core verification pipeline while adding routing groups, per-account and remote-Magpie direct account pinning, insufficient-sample auto-retry, per-target cancel, higher concurrency, and a collapsible selection queue.
 
-## Changes in This Fork
+## Enhancements Over Upstream
 
 - **Routing groups (local & remote)**: Reads local `providers.json` routing groups (resolving `:effort` suffixes, nested `group/*`, wildcards, and disabled providers) alongside remote routing groups (`<peer>/group/*`). Adds a Models / Groups switcher with `+ Members`, `+ All accts`, and `+ Group` actions; explicit group probes (`isGroup: true`) record actual routed provider/model/account without false mismatch errors, while keeping upstream's stale-catalog guard for regular model targets.
 - **Per-account testing & direct `remote-magpie` pinning**: Merges `/v1/magpie/quotas?kept=1`, `/v1/magpie/accounts`, and enabled accounts from configured `remote-magpie` peers (filtering `on === false`). Each model and group row includes an expandable account picker (`N accts ▾`) to test a single account or all accounts in one batch. Pinned `remote-magpie` accounts route directly from the local loopback proxy to the remote peer (stripping `<peer>/` and sending `X-Magpie-Account`), keeping peer keys server-side and redacted.
@@ -41,7 +41,7 @@ Install this repository from **Plugins**, or use the CLI. Requires a current
 Magpie release with `page.service` support and Bun 1.4.2+:
 
 ```sh
-magpie plugin add github:huige233/magpie-fingerprint#feat/groups-accounts-retry
+magpie plugin add github:huige233/magpie-fingerprint-plus
 ```
 
 Open **Fingerprint** in the sidebar, or choose **Fingerprint** from a provider's menu.
@@ -75,7 +75,7 @@ produce the same build.
 
 ## Service and reference data
 
-The default port is `4388`. Magpie's gateway defaults to `http://127.0.0.1:3425`.
+The default port is `4389` (separate from upstream's `4388`). Magpie's gateway defaults to `http://127.0.0.1:3425`.
 If Windows blocks the launcher scripts, the page tries the default port after six
 seconds. For a custom port, open `http://127.0.0.1:<port>/` in a browser.
 

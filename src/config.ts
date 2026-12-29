@@ -44,7 +44,7 @@ export function options(
   const dataDir =
     input.dataDir ||
     process.env.MAGPIE_FINGERPRINT_DATA_DIR ||
-    join(defaultMagpieConfig, 'fingerprint');
+    join(defaultMagpieConfig, 'fingerprint-plus');
   const configDir =
     input.configDir ||
     (input.dataDir ? dirname(dataDir) : defaultMagpieConfig);
