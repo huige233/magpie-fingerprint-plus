@@ -1,6 +1,6 @@
 {
   "name": "magpie-fingerprint-plus",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Magpie model fingerprint diagnostics (enhanced fork): routing groups, per-account & remote-Magpie direct pinning, insufficient-sample auto-retry, per-target cancel, and collapsible queue.",
   "type": "module",
   "license": "MIT",

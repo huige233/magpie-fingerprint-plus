@@ -563,7 +563,12 @@ function App() {
     setOpenAccounts((prev) => ({ ...prev, [id]: !prev[id] }));
   const setField = <K extends keyof typeof config>(key: K, value: (typeof config)[K]) =>
     setConfig((current) => ({ ...current, [key]: value }));
-  const launchTargets = async (targetsToRun: Target[]) => {
+  const launchTargets = async (
+    targetsToRun: Target[],
+    override?: Partial<
+      Pick<RunRequest, 'api' | 'effort' | 'serviceTier' | 'strict' | 'maxRetries'>
+    >,
+  ) => {
     if (!targetsToRun.length || !configValid || starting || headerConfig.error) return;
     const unpinnedProviders = new Set(
       targetsToRun
@@ -583,7 +588,7 @@ function App() {
     }
     setStarting(true);
     setError('');
-    const maxRetries = Number(config.maxRetries) || 0;
+    const maxRetries = override?.maxRetries ?? (Number(config.maxRetries) || 0);
     const cfg: RunRequest = {
       targets: targetsToRun.map((item) => ({
         model: item.model,
@@ -594,10 +599,10 @@ function App() {
         ...(item.remotePeer ? { remotePeer: item.remotePeer } : {}),
         ...(item.remoteDirect ? { remoteDirect: true } : {}),
       })),
-      api: config.api,
-      effort,
-      serviceTier: config.serviceTier,
-      strict: config.strict,
+      api: override?.api ?? config.api,
+      effort: override?.effort ?? effort,
+      serviceTier: override?.serviceTier ?? config.serviceTier,
+      strict: override?.strict ?? config.strict,
       targetParallel: Number(config.targetParallel),
       sampleParallel: Number(config.sampleParallel),
       deadlineSeconds: Number(config.deadlineSeconds),
@@ -636,6 +641,27 @@ function App() {
     } catch (e) {
       setError(String(e));
     }
+  };
+  const rerunBatch = (sourceJob: Job) => {
+    if (starting || history.some((j) => !terminal(j.state))) return;
+    const targets = sourceJob.config.targets;
+    if (!targets.length) return;
+    setSelected(targets);
+    setSection('detect');
+    void launchTargets(targets, {
+      api: sourceJob.config.api,
+      effort: sourceJob.config.effort,
+      serviceTier: sourceJob.config.serviceTier,
+      strict: sourceJob.config.strict,
+      maxRetries: sourceJob.config.maxRetries ?? 0,
+    });
+  };
+  const loadBatchIntoQueue = (sourceJob: Job) => {
+    const targets = sourceJob.config.targets;
+    if (!targets.length) return;
+    setSelected(targets);
+    setQueueOpen(true);
+    setSection('detect');
   };
   const retryFailedFromJob = (sourceJob: Job) => {
     const failedTargets = sourceJob.results
@@ -809,8 +835,11 @@ function App() {
           <History
             history={history}
             t={t}
+            busy={starting || history.some((j) => !terminal(j.state))}
             onCancel={cancel}
             onCancelTarget={cancelTarget}
+            onRerun={rerunBatch}
+            onLoadQueue={loadBatchIntoQueue}
             onRetryFailed={retryFailedFromJob}
             onDownload={download}
             onDelete={deleteJob}
@@ -1573,6 +1602,7 @@ function App() {
                 setExpanded={setExpanded}
                 onCancel={() => cancel(job.id)}
                 onCancelTarget={(targetId) => cancelTarget(job.id, targetId)}
+                onRerun={() => rerunBatch(job)}
                 onRetryFailed={() => retryFailedFromJob(job)}
                 onDownload={() => download(job.id)}
               />
@@ -1591,6 +1621,7 @@ function JobView({
   setExpanded,
   onCancel,
   onCancelTarget,
+  onRerun,
   onRetryFailed,
   onDownload,
 }: {
@@ -1600,6 +1631,7 @@ function JobView({
   setExpanded: (x: string | null) => void;
   onCancel: () => void;
   onCancelTarget?: (targetId: string) => void;
+  onRerun?: () => void;
   onRetryFailed?: () => void;
   onDownload: () => void;
 }) {
@@ -1658,6 +1690,12 @@ function JobView({
             </button>
           ) : (
             <>
+              {onRerun && job.config.targets.length > 0 && (
+                <button className="ghost-button" onClick={onRerun}>
+                  <Play size={14} weight="fill" />
+                  {localize(t, '一键重测本组', '一鍵重測本組', 'Re-run batch')}
+                </button>
+              )}
               {onRetryFailed && retryableCount > 0 && (
                 <button className="ghost-button" onClick={onRetryFailed}>
                   <ArrowClockwise size={15} />
@@ -1976,16 +2014,22 @@ function ResultRow({
 function History({
   history,
   t,
+  busy,
   onCancel,
   onCancelTarget,
+  onRerun,
+  onLoadQueue,
   onRetryFailed,
   onDownload,
   onDelete,
 }: {
   history: Job[];
   t: Text;
+  busy: boolean;
   onCancel: (id: string) => void;
   onCancelTarget: (jobId: string, targetId: string) => void;
+  onRerun: (job: Job) => void;
+  onLoadQueue: (job: Job) => void;
   onRetryFailed: (job: Job) => void;
   onDownload: (id: string) => void;
   onDelete: (id: string) => void;
@@ -2027,6 +2071,23 @@ function History({
                   {j.demo ? t.demo : stateLabel(t, j.state)}
                 </span>
                 <button
+                  className="ghost-button mini-button"
+                  disabled={busy || !j.config.targets.length}
+                  title={localize(t, '一键重测该批次', '一鍵重測此批次', 'Re-run this batch')}
+                  onClick={() => onRerun(j)}
+                >
+                  <Play size={12} weight="fill" />
+                  {localize(t, '重测', '重測', 'Re-run')}
+                </button>
+                <button
+                  className="ghost-button mini-button"
+                  disabled={!j.config.targets.length}
+                  title={localize(t, '载入待测队列', '載入待測佇列', 'Load into queue')}
+                  onClick={() => onLoadQueue(j)}
+                >
+                  {localize(t, '载入', '載入', 'Load')}
+                </button>
+                <button
                   className="icon icon-button danger-icon"
                   title={localize(t, '删除', '刪除', 'Delete')}
                   aria-label={`${localize(t, '删除检测记录', '刪除檢測紀錄', 'Delete run')} ${j.id.slice(0, 8)}`}
@@ -2047,6 +2108,7 @@ function History({
                     setExpanded={setExpanded}
                     onCancel={() => onCancel(j.id)}
                     onCancelTarget={(targetId) => onCancelTarget(j.id, targetId)}
+                    onRerun={() => onRerun(j)}
                     onRetryFailed={() => onRetryFailed(j)}
                     onDownload={() => onDownload(j.id)}
                   />

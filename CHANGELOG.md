@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — One-Click Re-run Previous Batch
+
+### Added
+- **One-click re-run & load from history (`web/main.tsx`)**:
+  - Adds **Re-run** (`重测`) and **Load** (`载入`) buttons on every history row to immediately re-run a previous test group/batch (preserving its targets, pinned accounts, protocol, effort, strict mode, and retry settings) or load its targets into the queue for editing.
+  - Adds **Re-run batch** (`一键重测本组`) to finished result headers alongside **Retry incomplete**.
+
 ## 0.3.0 — Magpie Fingerprint Plus
 
 Based on [`KaranocaVe/magpie-fingerprint`](https://github.com/KaranocaVe/magpie-fingerprint) `v0.2.13` (`143b382`, MIT).
